@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { Chord, Shortcut, createChordId, formatShortcut, isShortcutEmpty, normalizeShortcut } from './types/chord';
-import { InputMode } from './types/inputMode';
 import { detectChord } from './chords/chordDetector';
 import { uniqueNotes } from './types/note';
 import { useAudio } from './hooks/useAudio';
@@ -11,14 +10,12 @@ import { ChordList } from './components/ChordList/ChordList';
 import { ChordEditor } from './components/ChordEditor/ChordEditor';
 import { Piano } from './components/Piano/Piano';
 import { InstrumentSelector } from './components/InstrumentSelector/InstrumentSelector';
-import { InputModeSwitch } from './components/InputModeSwitch/InputModeSwitch';
 import './App.css';
 
 export default function App() {
   const { chords, loaded, saveChord, deleteChord, removeByShortcut } = useChordStorage();
   const { instrument, setInstrument, playNote, stopNote, playChord, stopChord, init } = useAudio();
 
-  const [inputMode, setInputMode] = useState<InputMode>('piano');
   const [selectedNotes, setSelectedNotes] = useState<number[]>([]);
   const [customName, setCustomName] = useState('');
   const [shortcut, setShortcut] = useState<Shortcut>({ keys: [] });
@@ -89,7 +86,6 @@ export default function App() {
   );
 
   useKeyboardShortcuts({
-    inputMode,
     savedChords: chords,
     onPlayChord: (chord) => void handlePlaySavedChord(chord),
     onStopChord: (chord) => void handleStopSavedChord(chord),
@@ -165,10 +161,7 @@ export default function App() {
       <header className="app-header">
         <h1>Chord Launcher</h1>
         <p className="app-subtitle">Build chords on the piano, save them to keys, and play instantly.</p>
-        <div className="header-controls">
-          <InstrumentSelector currentInstrument={instrument} onSelectInstrument={setInstrument} />
-          <InputModeSwitch mode={inputMode} onModeChange={setInputMode} />
-        </div>
+        <InstrumentSelector currentInstrument={instrument} onSelectInstrument={setInstrument} />
       </header>
 
       <main className="app-main">

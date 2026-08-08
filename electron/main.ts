@@ -43,7 +43,6 @@ function createWindow(): void {
     height: 820,
     minWidth: 800,
     minHeight: 600,
-    icon: path.join(__dirname, "../build/icon.png"),
     title: 'Chord Launcher',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

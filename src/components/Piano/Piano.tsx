@@ -114,7 +114,8 @@ export function Piano({ selectedNotes, playingNotes, onKeyDown, onKeyUp, onToggl
         </div>
       </div>
       <p className="piano-help">
-        Click virtual keys to play and select notes for your chord. Physical keyboard behavior is controlled by the Input Mode switch above.
+        Click keys to play and select notes for your chord. Hold physical keys to play; saved chord
+        shortcuts take priority when assigned.
       </p>
     </section>
   );
