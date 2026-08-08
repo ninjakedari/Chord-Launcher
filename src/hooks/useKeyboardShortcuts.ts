@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Chord, Shortcut, normalizeShortcut } from '../types/chord';
+import { InputMode } from '../types/inputMode';
 import { getPianoNoteForKey } from '../keyboard/keyboardMapping';
 
 interface UseKeyboardShortcutsOptions {
+  inputMode: InputMode;
   savedChords: Chord[];
   onPlayChord: (chord: Chord) => void;
   onStopChord: (chord: Chord) => void;
@@ -36,6 +38,7 @@ function matchesShortcut(
 }
 
 export function useKeyboardShortcuts({
+  inputMode,
   savedChords,
   onPlayChord,
   onStopChord,
@@ -61,10 +64,61 @@ export function useKeyboardShortcuts({
     activePianoKeysRef.current.clear();
   }, [onStopPianoNote]);
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (isInputFocused()) return;
+  const clearAllStates = useCallback(() => {
+    stopActiveChord();
+    stopAllPianoKeys();
+    heldKeysRef.current.clear();
+  }, [stopActiveChord, stopAllPianoKeys]);
 
+  // Safely clean up all active sounds and key states when mode changes
+  useEffect(() => {
+    clearAllStates();
+  }, [inputMode, clearAllStates]);
+
+  const handlePianoKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      const isModifier = ['control', 'shift', 'alt', 'meta'].includes(key);
+
+      if (!isModifier) {
+        heldKeysRef.current.add(key);
+      }
+
+      const ctrlPressed = event.ctrlKey;
+      const altPressed = event.altKey;
+
+      if (!ctrlPressed && !altPressed && !event.repeat && !isModifier) {
+        const pianoNote = getPianoNoteForKey(key);
+        if (pianoNote !== null && !activePianoKeysRef.current.has(pianoNote)) {
+          event.preventDefault();
+          activePianoKeysRef.current.add(pianoNote);
+          onPlayPianoNote(pianoNote);
+        }
+      }
+    },
+    [onPlayPianoNote],
+  );
+
+  const handlePianoKeyUp = useCallback(
+    (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      const isModifier = ['control', 'shift', 'alt', 'meta'].includes(key);
+
+      if (!isModifier) {
+        heldKeysRef.current.delete(key);
+        const pianoNote = getPianoNoteForKey(key);
+        if (pianoNote !== null && activePianoKeysRef.current.has(pianoNote)) {
+          event.preventDefault();
+          activePianoKeysRef.current.delete(pianoNote);
+          onStopPianoNote(pianoNote);
+        }
+      }
+    },
+    [onStopPianoNote],
+  );
+
+  const handleChordKeyDown = useCallback(
+    (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       const isModifier = ['control', 'shift', 'alt', 'meta'].includes(key);
 
@@ -76,7 +130,7 @@ export function useKeyboardShortcuts({
       const shiftPressed = event.shiftKey;
       const altPressed = event.altKey;
 
-      // Find matching chord
+      // Find matching chord shortcut
       let matchedChord: Chord | undefined;
       for (const chord of savedChords) {
         const norm = normalizeShortcut(chord.shortcut);
@@ -89,7 +143,7 @@ export function useKeyboardShortcuts({
       if (matchedChord) {
         event.preventDefault();
 
-        // If key repeat event for same active chord, do nothing (prevent auto-repeat retriggering)
+        // If key repeat event for same active chord, do nothing
         if (event.repeat && activeChordRef.current?.id === matchedChord.id) {
           return;
         }
@@ -102,23 +156,13 @@ export function useKeyboardShortcuts({
           activeChordRef.current = matchedChord;
           onPlayChord(matchedChord);
         }
-        return;
       }
-
-      // If no chord matched, check if single key piano note maps (only when no Ctrl/Alt modifiers)
-      if (!ctrlPressed && !altPressed && !event.repeat && !isModifier) {
-        const pianoNote = getPianoNoteForKey(key);
-        if (pianoNote !== null && !activePianoKeysRef.current.has(pianoNote)) {
-          event.preventDefault();
-          activePianoKeysRef.current.add(pianoNote);
-          onPlayPianoNote(pianoNote);
-        }
-      }
+      // Strictly chord shortcuts in chord mode - no piano note trigger!
     },
-    [savedChords, onPlayChord, onPlayPianoNote, isInputFocused, stopActiveChord],
+    [savedChords, onPlayChord, stopActiveChord],
   );
 
-  const handleKeyUp = useCallback(
+  const handleChordKeyUp = useCallback(
     (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
       const isModifier = ['control', 'shift', 'alt', 'meta'].includes(key);
@@ -127,17 +171,10 @@ export function useKeyboardShortcuts({
         heldKeysRef.current.delete(key);
       }
 
-      if (isInputFocused()) {
-        stopActiveChord();
-        stopAllPianoKeys();
-        return;
-      }
-
       const ctrlPressed = event.ctrlKey;
       const shiftPressed = event.shiftKey;
       const altPressed = event.altKey;
 
-      // Check active chord
       if (activeChordRef.current) {
         const norm = normalizeShortcut(activeChordRef.current.shortcut);
         const stillMatches = matchesShortcut(
@@ -152,25 +189,50 @@ export function useKeyboardShortcuts({
           stopActiveChord();
         }
       }
+    },
+    [stopActiveChord],
+  );
 
-      // Check piano note keyup
-      if (!isModifier) {
-        const pianoNote = getPianoNoteForKey(key);
-        if (pianoNote !== null && activePianoKeysRef.current.has(pianoNote)) {
-          event.preventDefault();
-          activePianoKeysRef.current.delete(pianoNote);
-          onStopPianoNote(pianoNote);
-        }
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (isInputFocused()) return;
+
+      if (inputMode === 'piano') {
+        handlePianoKeyDown(event);
+        return;
+      }
+
+      if (inputMode === 'chord') {
+        handleChordKeyDown(event);
+        return;
       }
     },
-    [onStopPianoNote, isInputFocused, stopActiveChord, stopAllPianoKeys],
+    [inputMode, isInputFocused, handlePianoKeyDown, handleChordKeyDown],
+  );
+
+  const handleKeyUp = useCallback(
+    (event: KeyboardEvent) => {
+      if (isInputFocused()) {
+        clearAllStates();
+        return;
+      }
+
+      if (inputMode === 'piano') {
+        handlePianoKeyUp(event);
+        return;
+      }
+
+      if (inputMode === 'chord') {
+        handleChordKeyUp(event);
+        return;
+      }
+    },
+    [inputMode, isInputFocused, clearAllStates, handlePianoKeyUp, handleChordKeyUp],
   );
 
   const handleWindowBlur = useCallback(() => {
-    heldKeysRef.current.clear();
-    stopActiveChord();
-    stopAllPianoKeys();
-  }, [stopActiveChord, stopAllPianoKeys]);
+    clearAllStates();
+  }, [clearAllStates]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
