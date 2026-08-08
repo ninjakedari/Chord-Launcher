@@ -1,18 +1,22 @@
-import { Chord } from '../types/chord';
-import { normalizeShortcut } from './keyboardMapping';
+import { Chord, Shortcut, areShortcutsEqual, formatShortcut } from '../types/chord';
 
-export function findChordByShortcut(chords: Chord[], key: string): Chord | undefined {
-  const shortcut = normalizeShortcut(key);
-  return chords.find((chord) => chord.shortcut === shortcut);
+export function findChordByShortcut(chords: Chord[], shortcut: Shortcut | string): Chord | undefined {
+  return chords.find((chord) => areShortcutsEqual(chord.shortcut, shortcut));
 }
 
-export function isShortcutTaken(chords: Chord[], shortcut: string, excludeId?: string): boolean {
-  const normalized = normalizeShortcut(shortcut);
-  return chords.some((chord) => chord.shortcut === normalized && chord.id !== excludeId);
-}
-
-export function confirmShortcutOverride(existing: Chord): boolean {
-  return window.confirm(
-    `Shortcut "${existing.shortcut.toUpperCase()}" is already assigned to "${existing.name}". Replace it?`,
+export function isShortcutTaken(
+  chords: Chord[],
+  shortcut: Shortcut | string,
+  excludeId?: string,
+): boolean {
+  return chords.some(
+    (chord) => chord.id !== excludeId && areShortcutsEqual(chord.shortcut, shortcut),
   );
 }
+
+export function confirmShortcutOverride(existing: Chord, newShortcut: Shortcut | string): boolean {
+  return window.confirm(
+    `Shortcut "${formatShortcut(newShortcut)}" is already assigned to "${existing.name}". Replace it?`,
+  );
+}
+

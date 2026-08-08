@@ -5,10 +5,17 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+interface StoredShortcut {
+  keys: string[];
+  ctrl?: boolean;
+  shift?: boolean;
+  alt?: boolean;
+}
+
 interface StoredChord {
   id: string;
   name: string;
-  shortcut: string;
+  shortcut: StoredShortcut | string;
   notes: number[];
 }
 

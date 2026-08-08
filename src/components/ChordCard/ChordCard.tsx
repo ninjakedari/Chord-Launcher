@@ -1,4 +1,4 @@
-import { Chord } from '../../types/chord';
+import { Chord, formatShortcut } from '../../types/chord';
 import { notesToLabels } from '../../types/note';
 import './ChordCard.css';
 
@@ -13,6 +13,7 @@ interface ChordCardProps {
 
 export function ChordCard({ chord, isActive, onPlay, onStop, onEdit, onDelete }: ChordCardProps) {
   const noteLabels = notesToLabels(chord.notes);
+  const shortcutDisplay = formatShortcut(chord.shortcut);
 
   return (
     <article
@@ -21,9 +22,9 @@ export function ChordCard({ chord, isActive, onPlay, onStop, onEdit, onDelete }:
       onPointerUp={() => onStop(chord)}
       onPointerLeave={() => onStop(chord)}
     >
-      <div className="chord-card-shortcut">{chord.shortcut.toUpperCase()}</div>
+      <div className="chord-card-shortcut">{shortcutDisplay || 'No Key'}</div>
       <div className="chord-card-name">{chord.name}</div>
-      <div className="chord-card-notes">{noteLabels.join(' ')}</div>
+      <div className="chord-card-notes">{noteLabels.join('  ')}</div>
       <div className="chord-card-actions">
         <button
           type="button"

@@ -9,7 +9,14 @@ declare global {
         Array<{
           id: string;
           name: string;
-          shortcut: string;
+          shortcut:
+            | {
+                keys: string[];
+                ctrl?: boolean;
+                shift?: boolean;
+                alt?: boolean;
+              }
+            | string;
           notes: number[];
         }>
       >;
@@ -17,7 +24,14 @@ declare global {
         chords: Array<{
           id: string;
           name: string;
-          shortcut: string;
+          shortcut:
+            | {
+                keys: string[];
+                ctrl?: boolean;
+                shift?: boolean;
+                alt?: boolean;
+              }
+            | string;
           notes: number[];
         }>,
       ) => Promise<void>;

@@ -58,11 +58,14 @@ export function Piano({ selectedNotes, playingNotes, onKeyDown, onKeyUp, onToggl
   const renderKey = (midi: number, type: 'white' | 'black') => {
     const label = midiToLabel(midi);
     const keyHint = getKeyLabelForNote(midi);
+    const isCKey = midi % 12 === 0;
+
     const classes = [
       'piano-key',
       type,
       isSelected(midi) ? 'selected' : '',
       isPlaying(midi) ? 'playing' : '',
+      isCKey ? 'c-key' : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -78,7 +81,9 @@ export function Piano({ selectedNotes, playingNotes, onKeyDown, onKeyUp, onToggl
         onPointerLeave={(e) => handlePointerUp(midi, e)}
         onClick={(e) => handleClick(midi, e)}
       >
-        <span className="piano-key-label">{label.replace(/\d/, '')}</span>
+        <span className={`piano-key-label ${isCKey ? 'octave-label' : ''}`}>
+          {isCKey ? label : label.replace(/\d/, '')}
+        </span>
         {keyHint && <span className="piano-key-hint">{keyHint}</span>}
       </button>
     );
@@ -86,7 +91,16 @@ export function Piano({ selectedNotes, playingNotes, onKeyDown, onKeyUp, onToggl
 
   return (
     <section className="piano-section">
-      <h2 className="section-title">Piano</h2>
+      <div className="piano-header">
+        <h2 className="section-title">Piano (C2 – C6)</h2>
+        <div className="octave-indicators">
+          <span className="octave-badge">C2</span>
+          <span className="octave-badge">C3</span>
+          <span className="octave-badge">C4</span>
+          <span className="octave-badge">C5</span>
+          <span className="octave-badge">C6</span>
+        </div>
+      </div>
       <div className="piano-wrapper">
         <div className="piano-white-row">
           {WHITE_KEYS.map(({ midi, blackAfter }) => (

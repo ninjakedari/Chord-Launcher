@@ -48,18 +48,9 @@ export function getKeyLabelForNote(midi: number): string | null {
   return null;
 }
 
-/** Keys reserved for chord shortcuts (single character). */
-export const CHORD_SHORTCUT_KEYS = [
-  'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p',
-  'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l',
-  'z', 'x', 'c', 'v', 'b', 'n', 'm',
-  '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
-] as const;
-
 export function isValidShortcutKey(key: string): boolean {
-  return CHORD_SHORTCUT_KEYS.includes(key.toLowerCase() as (typeof CHORD_SHORTCUT_KEYS)[number]);
+  const lower = key.toLowerCase();
+  const ignored = ['control', 'shift', 'alt', 'meta', 'tab', 'capslock', 'escape'];
+  return !ignored.includes(lower);
 }
 
-export function normalizeShortcut(key: string): string {
-  return key.toLowerCase();
-}

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Chord, createChordId } from './types/chord';
+import { Chord, Shortcut, createChordId, formatShortcut, isShortcutEmpty, normalizeShortcut } from './types/chord';
 import { detectChord } from './chords/chordDetector';
 import { uniqueNotes } from './types/note';
 import { useAudio } from './hooks/useAudio';
@@ -9,15 +9,16 @@ import { confirmShortcutOverride, findChordByShortcut } from './keyboard/shortcu
 import { ChordList } from './components/ChordList/ChordList';
 import { ChordEditor } from './components/ChordEditor/ChordEditor';
 import { Piano } from './components/Piano/Piano';
+import { InstrumentSelector } from './components/InstrumentSelector/InstrumentSelector';
 import './App.css';
 
 export default function App() {
   const { chords, loaded, saveChord, deleteChord, removeByShortcut } = useChordStorage();
-  const { playNote, stopNote, playChord, stopChord, init } = useAudio();
+  const { instrument, setInstrument, playNote, stopNote, playChord, stopChord, init } = useAudio();
 
   const [selectedNotes, setSelectedNotes] = useState<number[]>([]);
   const [customName, setCustomName] = useState('');
-  const [shortcut, setShortcut] = useState('');
+  const [shortcut, setShortcut] = useState<Shortcut>({ keys: [] });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [playingNotes, setPlayingNotes] = useState<number[]>([]);
   const [activeChordId, setActiveChordId] = useState<string | null>(null);
@@ -96,7 +97,7 @@ export default function App() {
   const handleClear = () => {
     setSelectedNotes([]);
     setCustomName('');
-    setShortcut('');
+    setShortcut({ keys: [] });
     setEditingId(null);
   };
 
@@ -111,24 +112,25 @@ export default function App() {
     const notes = uniqueNotes(selectedNotes);
     if (notes.length === 0) return;
 
-    if (!shortcut.trim()) {
+    const normShortcut = normalizeShortcut(shortcut);
+
+    if (isShortcutEmpty(normShortcut)) {
       window.alert('Assign a keyboard shortcut before saving.');
       return;
     }
 
-    const normalizedShortcut = shortcut.toLowerCase();
-    const existing = findChordByShortcut(chords, normalizedShortcut);
+    const existing = findChordByShortcut(chords, normShortcut);
     if (existing && existing.id !== editingId) {
-      const confirmed = confirmShortcutOverride(existing);
+      const confirmed = confirmShortcutOverride(existing, normShortcut);
       if (!confirmed) return;
-      await removeByShortcut(normalizedShortcut);
+      await removeByShortcut(existing.shortcut);
     }
 
     const detected = detectChord(notes);
     const chord: Chord = {
       id: editingId ?? createChordId(),
       name: customName.trim() || detected.name,
-      shortcut: normalizedShortcut,
+      shortcut: normShortcut,
       notes,
     };
 
@@ -139,7 +141,8 @@ export default function App() {
   const handleDelete = async (id: string) => {
     const chord = chords.find((c) => c.id === id);
     if (!chord) return;
-    const confirmed = window.confirm(`Delete "${chord.name}" (${chord.shortcut.toUpperCase()})?`);
+    const shortcutStr = formatShortcut(chord.shortcut);
+    const confirmed = window.confirm(`Delete "${chord.name}" (${shortcutStr})?`);
     if (!confirmed) return;
     await deleteChord(id);
     if (editingId === id) handleClear();
@@ -158,6 +161,7 @@ export default function App() {
       <header className="app-header">
         <h1>Chord Launcher</h1>
         <p className="app-subtitle">Build chords on the piano, save them to keys, and play instantly.</p>
+        <InstrumentSelector currentInstrument={instrument} onSelectInstrument={setInstrument} />
       </header>
 
       <main className="app-main">
@@ -188,7 +192,6 @@ export default function App() {
           onToggleSelect={handleToggleSelect}
         />
       </main>
-
     </div>
   );
 }

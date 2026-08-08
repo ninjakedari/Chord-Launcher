@@ -54,9 +54,9 @@ export function notesToLabels(notes: number[]): string[] {
   return sortNotes(notes).map(midiToLabel);
 }
 
-/** Piano range: C3 (48) through C5 (72). */
-export const PIANO_START = 48;
-export const PIANO_END = 72;
+/** Extended Piano range: C2 (36) through C6 (84). */
+export const PIANO_START = 36;
+export const PIANO_END = 84;
 
 export function isBlackKey(midi: number): boolean {
   const pc = ((midi % 12) + 12) % 12;
