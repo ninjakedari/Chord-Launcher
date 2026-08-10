@@ -18,6 +18,10 @@ declare global {
               }
             | string;
           notes: number[];
+          root?: string;
+          quality?: string;
+          favorite?: boolean;
+          lastUsedAt?: number;
         }>
       >;
       save: (
@@ -33,6 +37,10 @@ declare global {
               }
             | string;
           notes: number[];
+          root?: string;
+          quality?: string;
+          favorite?: boolean;
+          lastUsedAt?: number;
         }>,
       ) => Promise<void>;
     };

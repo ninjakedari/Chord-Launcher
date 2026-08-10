@@ -12,6 +12,10 @@ export interface StoredChord {
   name: string;
   shortcut: StoredShortcut | string;
   notes: number[];
+  root?: string;
+  quality?: string;
+  favorite?: boolean;
+  lastUsedAt?: number;
 }
 
 contextBridge.exposeInMainWorld('chordStorage', {

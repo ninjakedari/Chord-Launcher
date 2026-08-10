@@ -1,7 +1,7 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
-import path from 'node:path';
-import fs from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { app, BrowserWindow, ipcMain, Menu } from "electron";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,15 +17,19 @@ interface StoredChord {
   name: string;
   shortcut: StoredShortcut | string;
   notes: number[];
+  root?: string;
+  quality?: string;
+  favorite?: boolean;
+  lastUsedAt?: number;
 }
 
 function getChordsFilePath(): string {
-  return path.join(app.getPath('userData'), 'chords.json');
+  return path.join(app.getPath("userData"), "chords.json");
 }
 
 async function readChords(): Promise<StoredChord[]> {
   try {
-    const data = await fs.readFile(getChordsFilePath(), 'utf-8');
+    const data = await fs.readFile(getChordsFilePath(), "utf-8");
     const parsed = JSON.parse(data) as StoredChord[];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -34,18 +38,27 @@ async function readChords(): Promise<StoredChord[]> {
 }
 
 async function writeChords(chords: StoredChord[]): Promise<void> {
-  await fs.writeFile(getChordsFilePath(), JSON.stringify(chords, null, 2), 'utf-8');
+  await fs.writeFile(
+    getChordsFilePath(),
+    JSON.stringify(chords, null, 2),
+    "utf-8",
+  );
 }
 
 function createWindow(): void {
+  console.log(
+  "ICON:",
+  path.join(__dirname, "../build/pigPiano.ico")
+);
   const mainWindow = new BrowserWindow({
     width: 1100,
     height: 820,
     minWidth: 800,
+    icon: path.join(__dirname, "../build/pigPiano.ico"),
     minHeight: 600,
-    title: 'Chord Launcher',
+    title: "Chord Launcher",
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
     },
@@ -53,27 +66,30 @@ function createWindow(): void {
 
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
+    mainWindow.webContents.openDevTools({ mode: "detach" });
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
   }
 }
 
 app.whenReady().then(() => {
-  ipcMain.handle('chords:load', () => readChords());
-  ipcMain.handle('chords:save', (_event, chords: StoredChord[]) => writeChords(chords));
+  ipcMain.handle("chords:load", () => readChords());
+  ipcMain.handle("chords:save", (_event, chords: StoredChord[]) =>
+    writeChords(chords),
+  );
 
+  Menu.setApplicationMenu(null);
   createWindow();
 
-  app.on('activate', () => {
+  app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
     }
   });
 });
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
     app.quit();
   }
 });

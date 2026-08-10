@@ -1,3 +1,5 @@
+import type { ChordQualityCategory, RootNote } from '../chords/chordClassifier';
+
 export type Shortcut = {
   keys: string[];
   ctrl?: boolean;
@@ -10,6 +12,10 @@ export type Chord = {
   name: string;
   shortcut: Shortcut;
   notes: number[];
+  root: RootNote;
+  quality: ChordQualityCategory;
+  favorite: boolean;
+  lastUsedAt?: number;
 };
 
 export function createChordId(): string {

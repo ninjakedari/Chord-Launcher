@@ -9,9 +9,18 @@ interface ChordCardProps {
   onStop: (chord: Chord) => void;
   onEdit: (chord: Chord) => void;
   onDelete: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
 }
 
-export function ChordCard({ chord, isActive, onPlay, onStop, onEdit, onDelete }: ChordCardProps) {
+export function ChordCard({
+  chord,
+  isActive,
+  onPlay,
+  onStop,
+  onEdit,
+  onDelete,
+  onToggleFavorite,
+}: ChordCardProps) {
   const noteLabels = notesToLabels(chord.notes);
   const shortcutDisplay = formatShortcut(chord.shortcut);
 
@@ -22,9 +31,29 @@ export function ChordCard({ chord, isActive, onPlay, onStop, onEdit, onDelete }:
       onPointerUp={() => onStop(chord)}
       onPointerLeave={() => onStop(chord)}
     >
-      <div className="chord-card-shortcut">{shortcutDisplay || 'No Key'}</div>
-      <div className="chord-card-name">{chord.name}</div>
+      <div className="chord-card-header">
+        <h3 className="chord-card-name" title={chord.name}>
+          {chord.name}
+        </h3>
+        <button
+          type="button"
+          className={`chord-card-star-btn ${chord.favorite ? 'is-favorite' : ''}`}
+          aria-label={chord.favorite ? 'Unmark favorite' : 'Mark favorite'}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite(chord.id);
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+        >
+          {chord.favorite ? '★' : '☆'}
+        </button>
+      </div>
+
       <div className="chord-card-notes">{noteLabels.join('  ')}</div>
+
+      <div className="chord-card-shortcut">{shortcutDisplay || 'No Key'}</div>
+
       <div className="chord-card-actions">
         <button
           type="button"
@@ -33,6 +62,8 @@ export function ChordCard({ chord, isActive, onPlay, onStop, onEdit, onDelete }:
             e.stopPropagation();
             onEdit(chord);
           }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
         >
           Edit
         </button>
@@ -43,6 +74,8 @@ export function ChordCard({ chord, isActive, onPlay, onStop, onEdit, onDelete }:
             e.stopPropagation();
             onDelete(chord.id);
           }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
         >
           Delete
         </button>

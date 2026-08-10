@@ -21,10 +21,11 @@
       "dist-electron/**/*"
     ],
     "win": {
+      "icon": "build/pigPiano.ico",
       "target": [
         "nsis"
       ],
-      "signAndEditExecutable": false
+          "signAndEditExecutable": true
     },
     "nsis": {
       "oneClick": false,
@@ -33,7 +34,8 @@
   },
   "dependencies": {
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tone": "^15.1.22"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",

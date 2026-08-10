@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { audioEngine, InstrumentId } from '../audio/AudioEngine';
+import { audioEngine, InstrumentId, InstrumentStatus } from '../audio/AudioEngine';
 
 export function useAudio() {
   const initialized = useRef(false);
   const [instrument, setInstrumentState] = useState<InstrumentId>(() => audioEngine.getInstrument());
+  const [status, setStatus] = useState<InstrumentStatus>(() => audioEngine.getInstrumentStatus());
 
   const init = useCallback(async () => {
     if (!initialized.current) {
@@ -42,10 +43,14 @@ export function useAudio() {
   }, []);
 
   useEffect(() => {
+    const unsubscribe = audioEngine.onStatusChange((newStatus) => {
+      setStatus(newStatus);
+    });
     return () => {
+      unsubscribe();
       void audioEngine.stopAll();
     };
   }, []);
 
-  return { instrument, setInstrument, playNote, stopNote, playChord, stopChord, init };
+  return { instrument, status, setInstrument, playNote, stopNote, playChord, stopChord, init };
 }

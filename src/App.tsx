@@ -13,8 +13,16 @@ import { InstrumentSelector } from './components/InstrumentSelector/InstrumentSe
 import './App.css';
 
 export default function App() {
-  const { chords, loaded, saveChord, deleteChord, removeByShortcut } = useChordStorage();
-  const { instrument, setInstrument, playNote, stopNote, playChord, stopChord, init } = useAudio();
+  const {
+    chords,
+    loaded,
+    saveChord,
+    deleteChord,
+    toggleFavorite,
+    markLastUsed,
+    removeByShortcut,
+  } = useChordStorage();
+  const { instrument, status, setInstrument, playNote, stopNote, playChord, stopChord, init } = useAudio();
 
   const [selectedNotes, setSelectedNotes] = useState<number[]>([]);
   const [customName, setCustomName] = useState('');
@@ -71,9 +79,10 @@ export default function App() {
       await init();
       setActiveChordId(chord.id);
       trackPlaying(chord.notes, true);
+      void markLastUsed(chord.id);
       await playChord(chord.notes);
     },
-    [init, playChord, trackPlaying],
+    [init, playChord, trackPlaying, markLastUsed],
   );
 
   const handleStopSavedChord = useCallback(
@@ -127,14 +136,12 @@ export default function App() {
     }
 
     const detected = detectChord(notes);
-    const chord: Chord = {
+    await saveChord({
       id: editingId ?? createChordId(),
       name: customName.trim() || detected.name,
       shortcut: normShortcut,
       notes,
-    };
-
-    await saveChord(chord);
+    });
     handleClear();
   };
 
@@ -161,7 +168,7 @@ export default function App() {
       <header className="app-header">
         <h1>Chord Launcher</h1>
         <p className="app-subtitle">Build chords on the piano, save them to keys, and play instantly.</p>
-        <InstrumentSelector currentInstrument={instrument} onSelectInstrument={setInstrument} />
+        <InstrumentSelector currentInstrument={instrument} status={status} onSelectInstrument={setInstrument} />
       </header>
 
       <main className="app-main">
@@ -172,6 +179,7 @@ export default function App() {
           onStop={(chord) => void handleStopSavedChord(chord)}
           onEdit={handleEdit}
           onDelete={(id) => void handleDelete(id)}
+          onToggleFavorite={(id) => void toggleFavorite(id)}
         />
 
         <ChordEditor
