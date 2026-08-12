@@ -1,0 +1,88 @@
+.chord-display-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.chord-display-header {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.chord-display-card {
+  width: 100%;
+  max-width: 600px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.chord-display-card.active {
+  border-color: rgba(76, 201, 240, 0.4);
+  background: radial-gradient(circle at center, var(--surface-2) 0%, var(--surface) 100%);
+  box-shadow: 0 4px 20px rgba(76, 201, 240, 0.12);
+}
+
+.chord-display-card.idle {
+  opacity: 0.75;
+}
+
+.chord-display-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.chord-display-card.active .chord-display-title {
+  color: var(--text);
+}
+
+.chord-display-card.idle .chord-display-title {
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.chord-display-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.chord-display-note-pill {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: monospace, 'Segoe UI', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.chord-display-shortcut {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}

@@ -1,16 +1,27 @@
-import { useCallback, useState } from 'react';
-import { Chord, Shortcut, createChordId, formatShortcut, isShortcutEmpty, normalizeShortcut } from './types/chord';
-import { detectChord } from './chords/chordDetector';
-import { uniqueNotes } from './types/note';
-import { useAudio } from './hooks/useAudio';
-import { useChordStorage } from './hooks/useChordStorage';
-import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
-import { confirmShortcutOverride, findChordByShortcut } from './keyboard/shortcutManager';
-import { ChordList } from './components/ChordList/ChordList';
-import { ChordEditor } from './components/ChordEditor/ChordEditor';
-import { Piano } from './components/Piano/Piano';
-import { InstrumentSelector } from './components/InstrumentSelector/InstrumentSelector';
-import './App.css';
+import { useCallback, useState } from "react";
+import {
+  Chord,
+  Shortcut,
+  createChordId,
+  formatShortcut,
+  isShortcutEmpty,
+  normalizeShortcut,
+} from "./types/chord";
+import { detectChord } from "./chords/chordDetector";
+import { uniqueNotes } from "./types/note";
+import { useAudio } from "./hooks/useAudio";
+import { useChordStorage } from "./hooks/useChordStorage";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import {
+  confirmShortcutOverride,
+  findChordByShortcut,
+} from "./keyboard/shortcutManager";
+import { ChordList } from "./components/ChordList/ChordList";
+import { ChordEditor } from "./components/ChordEditor/ChordEditor";
+import { Piano } from "./components/Piano/Piano";
+import { InstrumentSelector } from "./components/InstrumentSelector/InstrumentSelector";
+import { ChordDisplay } from "./components/ChordDisplay/ChordDisplay";
+import "./App.css";
 
 export default function App() {
   const {
@@ -22,10 +33,19 @@ export default function App() {
     markLastUsed,
     removeByShortcut,
   } = useChordStorage();
-  const { instrument, status, setInstrument, playNote, stopNote, playChord, stopChord, init } = useAudio();
+  const {
+    instrument,
+    status,
+    setInstrument,
+    playNote,
+    stopNote,
+    playChord,
+    stopChord,
+    init,
+  } = useAudio();
 
   const [selectedNotes, setSelectedNotes] = useState<number[]>([]);
-  const [customName, setCustomName] = useState('');
+  const [customName, setCustomName] = useState("");
   const [shortcut, setShortcut] = useState<Shortcut>({ keys: [] });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [playingNotes, setPlayingNotes] = useState<number[]>([]);
@@ -35,7 +55,11 @@ export default function App() {
     const el = document.activeElement;
     if (!el) return false;
     const tag = el.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || (el as HTMLElement).isContentEditable;
+    return (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      (el as HTMLElement).isContentEditable
+    );
   }, []);
 
   const trackPlaying = useCallback((notes: number[], active: boolean) => {
@@ -105,7 +129,7 @@ export default function App() {
 
   const handleClear = () => {
     setSelectedNotes([]);
-    setCustomName('');
+    setCustomName("");
     setShortcut({ keys: [] });
     setEditingId(null);
   };
@@ -124,7 +148,7 @@ export default function App() {
     const normShortcut = normalizeShortcut(shortcut);
 
     if (isShortcutEmpty(normShortcut)) {
-      window.alert('Assign a keyboard shortcut before saving.');
+      window.alert("Assign a keyboard shortcut before saving.");
       return;
     }
 
@@ -149,7 +173,9 @@ export default function App() {
     const chord = chords.find((c) => c.id === id);
     if (!chord) return;
     const shortcutStr = formatShortcut(chord.shortcut);
-    const confirmed = window.confirm(`Delete "${chord.name}" (${shortcutStr})?`);
+    const confirmed = window.confirm(
+      `Delete "${chord.name}" (${shortcutStr})?`,
+    );
     if (!confirmed) return;
     await deleteChord(id);
     if (editingId === id) handleClear();
@@ -167,19 +193,29 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>Chord Launcher</h1>
-        <p className="app-subtitle">Build chords on the piano, save them to keys, and play instantly.</p>
-        <InstrumentSelector currentInstrument={instrument} status={status} onSelectInstrument={setInstrument} />
+        <p className="app-subtitle">
+          Build chords on the piano, save them to keys, and play instantly.
+        </p>
+        <InstrumentSelector
+          currentInstrument={instrument}
+          status={status}
+          onSelectInstrument={setInstrument}
+        />
       </header>
 
       <main className="app-main">
-        <ChordList
-          chords={chords}
+        <ChordDisplay
+          playingNotes={playingNotes}
           activeChordId={activeChordId}
-          onPlay={(chord) => void handlePlaySavedChord(chord)}
-          onStop={(chord) => void handleStopSavedChord(chord)}
-          onEdit={handleEdit}
-          onDelete={(id) => void handleDelete(id)}
-          onToggleFavorite={(id) => void toggleFavorite(id)}
+          savedChords={chords}
+        />
+
+        <Piano
+          selectedNotes={selectedNotes}
+          playingNotes={playingNotes}
+          onKeyDown={(note) => void handlePianoKeyDown(note)}
+          onKeyUp={(note) => void handlePianoKeyUp(note)}
+          onToggleSelect={handleToggleSelect}
         />
 
         <ChordEditor
@@ -192,12 +228,14 @@ export default function App() {
           onClear={handleClear}
         />
 
-        <Piano
-          selectedNotes={selectedNotes}
-          playingNotes={playingNotes}
-          onKeyDown={(note) => void handlePianoKeyDown(note)}
-          onKeyUp={(note) => void handlePianoKeyUp(note)}
-          onToggleSelect={handleToggleSelect}
+        <ChordList
+          chords={chords}
+          activeChordId={activeChordId}
+          onPlay={(chord) => void handlePlaySavedChord(chord)}
+          onStop={(chord) => void handleStopSavedChord(chord)}
+          onEdit={handleEdit}
+          onDelete={(id) => void handleDelete(id)}
+          onToggleFavorite={(id) => void toggleFavorite(id)}
         />
       </main>
     </div>
