@@ -16,6 +16,8 @@ interface ChordListProps {
   onEdit: (chord: Chord) => void;
   onDelete: (id: string) => void;
   onToggleFavorite: (id: string) => void;
+  onImport: () => void;
+  onExport: () => void;
 }
 
 type SortOption = 'Name' | 'Root' | 'Recently Used';
@@ -31,6 +33,8 @@ export function ChordList({
   onEdit,
   onDelete,
   onToggleFavorite,
+  onImport,
+  onExport,
 }: ChordListProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRoot, setSelectedRoot] = useState<string>('All');
@@ -162,6 +166,14 @@ export function ChordList({
     <section className="chord-library">
       <div className="chord-library-header">
         <h2 className="section-title">Saved Chords</h2>
+        <div className="backup-actions">
+          <button type="button" className="btn secondary tiny" onClick={onImport}>
+            Import
+          </button>
+          <button type="button" className="btn secondary tiny" onClick={onExport}>
+            Export
+          </button>
+        </div>
       </div>
 
       {chords.length > 0 && (

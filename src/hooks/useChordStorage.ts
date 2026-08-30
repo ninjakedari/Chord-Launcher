@@ -139,6 +139,13 @@ export function useChordStorage() {
     [chords, persist],
   );
 
+  const replaceLibrary = useCallback(
+    async (nextChords: Chord[]) => {
+      await persist(nextChords);
+    },
+    [persist],
+  );
+
   return {
     chords,
     loaded,
@@ -147,6 +154,6 @@ export function useChordStorage() {
     toggleFavorite,
     markLastUsed,
     removeByShortcut,
+    replaceLibrary,
   };
 }
-

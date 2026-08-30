@@ -12,6 +12,7 @@ import { uniqueNotes } from "./types/note";
 import { useAudio } from "./hooks/useAudio";
 import { useChordStorage } from "./hooks/useChordStorage";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { useImportExport } from "./hooks/useImportExport";
 import {
   confirmShortcutOverride,
   findChordByShortcut,
@@ -21,6 +22,7 @@ import { ChordEditor } from "./components/ChordEditor/ChordEditor";
 import { Piano } from "./components/Piano/Piano";
 import { InstrumentSelector } from "./components/InstrumentSelector/InstrumentSelector";
 import { ChordDisplay } from "./components/ChordDisplay/ChordDisplay";
+import { ImportExportModal } from "./components/ImportExportModal/ImportExportModal";
 import "./App.css";
 
 export default function App() {
@@ -32,7 +34,20 @@ export default function App() {
     toggleFavorite,
     markLastUsed,
     removeByShortcut,
+    replaceLibrary,
   } = useChordStorage();
+
+  const {
+    isModalOpen,
+    validationError,
+    importAnalysis,
+    importResultSummary,
+    handleExport,
+    handleImport,
+    handleConfirmImport,
+    closeModal,
+  } = useImportExport(chords, replaceLibrary);
+
   const {
     instrument,
     status,
@@ -236,8 +251,19 @@ export default function App() {
           onEdit={handleEdit}
           onDelete={(id) => void handleDelete(id)}
           onToggleFavorite={(id) => void toggleFavorite(id)}
+          onImport={() => void handleImport()}
+          onExport={() => void handleExport()}
         />
       </main>
+
+      <ImportExportModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        validationError={validationError}
+        importAnalysis={importAnalysis}
+        onConfirmImport={handleConfirmImport}
+        importResultSummary={importResultSummary}
+      />
     </div>
   );
 }

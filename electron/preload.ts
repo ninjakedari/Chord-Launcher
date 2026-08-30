@@ -21,5 +21,9 @@ export interface StoredChord {
 contextBridge.exposeInMainWorld('chordStorage', {
   load: (): Promise<StoredChord[]> => ipcRenderer.invoke('chords:load'),
   save: (chords: StoredChord[]): Promise<void> => ipcRenderer.invoke('chords:save', chords),
+  exportBackup: (content: string, defaultFilename: string) =>
+    ipcRenderer.invoke('chords:export', content, defaultFilename),
+  importBackup: () => ipcRenderer.invoke('chords:import'),
+  saveAutoBackup: (content: string, defaultFilename: string) =>
+    ipcRenderer.invoke('chords:autoBackup', content, defaultFilename),
 });
-

@@ -43,6 +43,20 @@ declare global {
           lastUsedAt?: number;
         }>,
       ) => Promise<void>;
+      exportBackup?: (
+        content: string,
+        defaultFilename: string,
+      ) => Promise<{ canceled: boolean; filePath?: string; error?: string }>;
+      importBackup?: () => Promise<{
+        canceled: boolean;
+        filePath?: string;
+        content?: string;
+        error?: string;
+      }>;
+      saveAutoBackup?: (
+        content: string,
+        defaultFilename: string,
+      ) => Promise<{ success: boolean; filePath?: string; error?: string }>;
     };
   }
 }

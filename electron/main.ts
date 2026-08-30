@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu } from "electron";
 import path from "node:path";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -47,9 +47,9 @@ async function writeChords(chords: StoredChord[]): Promise<void> {
 
 function createWindow(): void {
   console.log(
-  "ICON:",
-  path.join(__dirname, "../build/pigPiano.ico")
-);
+    "ICON:",
+    path.join(__dirname, "../build/pigPiano.ico")
+  );
   const mainWindow = new BrowserWindow({
     width: 1100,
     height: 820,
@@ -77,6 +77,67 @@ app.whenReady().then(() => {
   ipcMain.handle("chords:save", (_event, chords: StoredChord[]) =>
     writeChords(chords),
   );
+
+  ipcMain.handle("chords:export", async (_event, content: string, defaultFilename: string) => {
+    try {
+      const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+      const { canceled, filePath } = await dialog.showSaveDialog(win, {
+        title: "Export Chord Library Backup",
+        defaultPath: defaultFilename || "chord-launcher-backup.json",
+        filters: [
+          { name: "Chord Launcher Backup (*.json)", extensions: ["json"] },
+          { name: "JSON Files (*.json)", extensions: ["json"] },
+          { name: "All Files", extensions: ["*"] },
+        ],
+      });
+
+      if (canceled || !filePath) {
+        return { canceled: true };
+      }
+
+      await fs.writeFile(filePath, content, "utf-8");
+      return { canceled: false, filePath };
+    } catch (err) {
+      return { canceled: false, error: (err as Error).message };
+    }
+  });
+
+  ipcMain.handle("chords:import", async () => {
+    try {
+      const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+      const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+        title: "Import Chord Library Backup",
+        filters: [
+          { name: "Chord Launcher Backup (*.json)", extensions: ["json"] },
+          { name: "JSON Files (*.json)", extensions: ["json"] },
+          { name: "All Files", extensions: ["*"] },
+        ],
+        properties: ["openFile"],
+      });
+
+      if (canceled || filePaths.length === 0) {
+        return { canceled: true };
+      }
+
+      const filePath = filePaths[0];
+      const content = await fs.readFile(filePath, "utf-8");
+      return { canceled: false, filePath, content };
+    } catch (err) {
+      return { canceled: false, error: (err as Error).message };
+    }
+  });
+
+  ipcMain.handle("chords:autoBackup", async (_event, content: string, defaultFilename: string) => {
+    try {
+      const backupDir = path.join(app.getPath("userData"), "backups");
+      await fs.mkdir(backupDir, { recursive: true });
+      const filePath = path.join(backupDir, defaultFilename);
+      await fs.writeFile(filePath, content, "utf-8");
+      return { success: true, filePath };
+    } catch (err) {
+      return { success: false, error: (err as Error).message };
+    }
+  });
 
   Menu.setApplicationMenu(null);
   createWindow();
