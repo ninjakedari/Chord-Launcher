@@ -94,8 +94,7 @@ The installer is written to `release/Chord Launcher Setup 1.0.0.exe`. It is not 
 3. Click **Change Shortcut**, press the keys you want, then click **Done**. Press <kbd>Esc</kbd> to cancel.
 4. Click **Save Chord**. A shortcut is required.
 
-> [!WARNING]
-> **Known issue:** if a shortcut is already in use, the app offers to replace it, but accepting leaves both chords on the same shortcut and the older one keeps playing. Pick an unused shortcut, or change or delete the older chord first.
+If the shortcut is already in use, the app asks before going ahead. Accepting **deletes the chord that had it**.
 
 <img src="docs/assets/chord-editor.png" alt="Chord editor showing a detected D7 while recording the shortcut Ctrl + D" width="720" />
 

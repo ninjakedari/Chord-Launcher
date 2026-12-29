@@ -15,7 +15,7 @@ import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useImportExport } from "./hooks/useImportExport";
 import {
   confirmShortcutOverride,
-  findChordByShortcut,
+  findChordsByShortcut,
 } from "./keyboard/shortcutManager";
 import { ChordList } from "./components/ChordList/ChordList";
 import { ChordEditor } from "./components/ChordEditor/ChordEditor";
@@ -33,7 +33,6 @@ export default function App() {
     deleteChord,
     toggleFavorite,
     markLastUsed,
-    removeByShortcut,
     replaceLibrary,
   } = useChordStorage();
 
@@ -167,11 +166,14 @@ export default function App() {
       return;
     }
 
-    const existing = findChordByShortcut(chords, normShortcut);
-    if (existing && existing.id !== editingId) {
-      const confirmed = confirmShortcutOverride(existing, normShortcut);
-      if (!confirmed) return;
-      await removeByShortcut(existing.shortcut);
+    const conflicts = findChordsByShortcut(chords, normShortcut).filter(
+      (c) => c.id !== editingId,
+    );
+    for (const existing of conflicts) {
+      if (!confirmShortcutOverride(existing, normShortcut)) return;
+    }
+    for (const existing of conflicts) {
+      await deleteChord(existing.id);
     }
 
     const detected = detectChord(notes);

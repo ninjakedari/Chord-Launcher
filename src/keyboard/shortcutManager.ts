@@ -1,7 +1,7 @@
 import { Chord, Shortcut, areShortcutsEqual, formatShortcut } from '../types/chord';
 
-export function findChordByShortcut(chords: Chord[], shortcut: Shortcut | string): Chord | undefined {
-  return chords.find((chord) => areShortcutsEqual(chord.shortcut, shortcut));
+export function findChordsByShortcut(chords: Chord[], shortcut: Shortcut | string): Chord[] {
+  return chords.filter((chord) => areShortcutsEqual(chord.shortcut, shortcut));
 }
 
 export function isShortcutTaken(
@@ -16,7 +16,7 @@ export function isShortcutTaken(
 
 export function confirmShortcutOverride(existing: Chord, newShortcut: Shortcut | string): boolean {
   return window.confirm(
-    `Shortcut "${formatShortcut(newShortcut)}" is already assigned to "${existing.name}". Replace it?`,
+    `Shortcut "${formatShortcut(newShortcut)}" is already assigned to "${existing.name}". Replace it? This deletes "${existing.name}".`,
   );
 }
 

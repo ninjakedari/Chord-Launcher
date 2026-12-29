@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chord, Shortcut, normalizeShortcut } from '../types/chord';
 import {
   QUALITY_CATEGORIES,
@@ -62,22 +62,26 @@ async function saveToStorage(chords: Chord[]): Promise<void> {
 export function useChordStorage() {
   const [chords, setChords] = useState<Chord[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // Latest library, so back-to-back updates never build on a stale render's list.
+  const chordsRef = useRef<Chord[]>([]);
 
   useEffect(() => {
     void loadFromStorage().then((data) => {
+      chordsRef.current = data;
       setChords(data);
       setLoaded(true);
     });
   }, []);
 
   const persist = useCallback(async (next: Chord[]) => {
+    chordsRef.current = next;
     setChords(next);
     await saveToStorage(next);
   }, []);
 
   const saveChord = useCallback(
     async (chord: Partial<Chord> & { id: string; name: string; notes: number[]; shortcut: Shortcut }) => {
-      const existing = chords.find((c) => c.id === chord.id);
+      const existing = chordsRef.current.find((c) => c.id === chord.id);
       const root = chord.root ?? deriveRoot(chord.notes, chord.name);
       const quality = chord.quality ?? deriveQuality(chord.notes, chord.name);
       const favorite = chord.favorite ?? existing?.favorite ?? false;
@@ -91,52 +95,33 @@ export function useChordStorage() {
         lastUsedAt,
       };
 
-      const next = [...chords.filter((c) => c.id !== chord.id), updatedChord];
+      const next = [...chordsRef.current.filter((c) => c.id !== chord.id), updatedChord];
       await persist(next);
     },
-    [chords, persist],
+    [persist],
   );
 
   const deleteChord = useCallback(
     async (id: string) => {
-      await persist(chords.filter((c) => c.id !== id));
+      await persist(chordsRef.current.filter((c) => c.id !== id));
     },
-    [chords, persist],
+    [persist],
   );
 
   const toggleFavorite = useCallback(
     async (id: string) => {
-      const next = chords.map((c) => (c.id === id ? { ...c, favorite: !c.favorite } : c));
+      const next = chordsRef.current.map((c) => (c.id === id ? { ...c, favorite: !c.favorite } : c));
       await persist(next);
     },
-    [chords, persist],
+    [persist],
   );
 
   const markLastUsed = useCallback(
     async (id: string) => {
-      const next = chords.map((c) => (c.id === id ? { ...c, lastUsedAt: Date.now() } : c));
+      const next = chordsRef.current.map((c) => (c.id === id ? { ...c, lastUsedAt: Date.now() } : c));
       await persist(next);
     },
-    [chords, persist],
-  );
-
-  const removeByShortcut = useCallback(
-    async (shortcut: Shortcut | string) => {
-      const targetNorm = normalizeShortcut(shortcut);
-      await persist(
-        chords.filter((c) => {
-          const norm = normalizeShortcut(c.shortcut);
-          return !(
-            norm.ctrl === targetNorm.ctrl &&
-            norm.shift === targetNorm.shift &&
-            norm.alt === targetNorm.alt &&
-            norm.keys.length === targetNorm.keys.length &&
-            norm.keys.every((k, idx) => k === targetNorm.keys[idx])
-          );
-        }),
-      );
-    },
-    [chords, persist],
+    [persist],
   );
 
   const replaceLibrary = useCallback(
@@ -153,7 +138,6 @@ export function useChordStorage() {
     deleteChord,
     toggleFavorite,
     markLastUsed,
-    removeByShortcut,
     replaceLibrary,
   };
 }
